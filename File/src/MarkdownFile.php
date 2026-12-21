@@ -157,7 +157,7 @@ class MarkdownFile extends File
             $content['frontmatter'] = $frontmatter = (string)preg_replace("/\n\t/", "\n    ", $m[1]);
 
             // Try native PECL YAML PHP extension first if available.
-            if (\function_exists('yaml_parse') && $this->setting('native')) {
+            if (\function_exists('yaml_parse') && $this->setting('native') && !YamlFile::hasBooleanLikeKey($frontmatter)) {
                 // Safely decode YAML.
                 $saved = @ini_get('yaml.decode_php');
                 @ini_set('yaml.decode_php', '0');

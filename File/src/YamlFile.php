@@ -124,6 +124,24 @@ class YamlFile extends File
     }
 
     /**
+     * Whether a YAML string has a plain `y`, `n`, `yes`, `no`, `on` or `off` key.
+     *
+     * The PECL YAML extension follows YAML 1.1 and reads such keys as booleans, so `y: 20`
+     * comes back as `1: 20` (and is saved that way). Symfony keeps them as strings, so a
+     * document with such a key is never given to the extension.
+     *
+     * @param string $data
+     * @return bool
+     */
+    public static function hasBooleanLikeKey(string $data): bool
+    {
+        return (bool) preg_match(
+            '/(?:^[ \t]*(?:-[ \t]+)*|[{,][ \t]*)(?:[yYnN]|yes|Yes|YES|no|No|NO|on|On|ON|off|Off|OFF)[ \t]*:(?:[ \t]|$)/m',
+            $data
+        );
+    }
+
+    /**
      * Decode RAW string into contents.
      *
      * @param string $var
@@ -132,8 +150,8 @@ class YamlFile extends File
      */
     protected function decode($var)
     {
-        // Try native PECL YAML PHP extension first if available.
-        if (function_exists('yaml_parse') && $this->setting('native', true)) {
+        // Try native PECL YAML PHP extension first if available, unless a key would turn into a boolean.
+        if (function_exists('yaml_parse') && $this->setting('native', true) && !static::hasBooleanLikeKey((string)$var)) {
             // Safely decode YAML.
             $saved = @ini_get('yaml.decode_php');
             @ini_set('yaml.decode_php', '0');
