@@ -1,3 +1,9 @@
+# v2.0.2
+## 12/21/2026
+
+1. [](#bugfix)
+   * With the PECL yaml extension installed, a YAML file or Markdown frontmatter with a plain `y`, `n`, `yes`, `no`, `on` or `off` key keeps that key as text instead of reading (and saving) it as `1` or `0`. Such a document is parsed by Symfony, as it is without the extension. New `YamlFile::hasBooleanLikeKey()` [getgrav/grav#4475](https://github.com/getgrav/grav/issues/4475)
+
 # v2.0.1
 ## 09/30/2026
 
